@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crockery Shop</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #8B4513;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .product {
+            background: white;
+            width: 250px;
+            margin: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .product img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .price {
+            color: green;
+            font-weight: bold;
+        }
+
+        .admin-panel, .login-panel {
+            background: white;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        button {
+            background: #8B4513;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+        }
+
+        #adminSection {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Al-Falah Crockery Shop</h1>
+</header>
+
+<h2>Our Products</h2>
+<div class="container" id="productContainer"></div>
+
+<!-- LOGIN PANEL -->
+<div class="login-panel" id="loginPanel">
+    <h2>Admin Login</h2>
+    <input type="text" id="adminName" placeholder="Admin Name">
+    <input type="password" id="adminPassword" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- ADMIN SECTION -->
+<div class="admin-panel" id="adminSection">
+    <h2>Admin Panel</h2>
+    <button onclick="logout()">Logout</button>
+    <input type="text" id="name" placeholder="Product Name">
+    <textarea id="details" placeholder="Product Details"></textarea>
+    <input type="number" id="price" placeholder="Price">
+    <input type="file" id="imageInput" accept="image/*">
+    <button onclick="addProduct()">Add / Update Product</button>
+</div>
+
+<footer>
+    Chak # 281 JB Dawakhary, tehsil Gojra, district Toba tek singh
+</footer>
+
+<script>
+
+    const ADMIN_NAME = "Yohana Sharoon Shehzad";
+    const ADMIN_PASSWORD = "Mynameis0@";
+
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    let editIndex = null;
+
+    function saveProducts() {
+        localStorage.setItem("products", JSON.stringify(products));
+    }
+
+    function login() {
+        let name = document.getElementById("adminName").value;
+        let password = document.getElementById("adminPassword").value;
+
+        if (name === ADMIN_NAME && password === ADMIN_PASSWORD) {
+            document.getElementById("loginPanel").style.display = "none";
+            document.getElementById("adminSection").style.display = "block";
+        } else {
+            alert("Wrong Admin Name or Password!");
+        }
+    }
+
+    function logout() {
+        document.getElementById("loginPanel").style.display = "block";
+        document.getElementById("adminSection").style.display = "none";
+    }
+
+    function addProduct() {
+        let name = document.getElementById("name").value;
+        let details = document.getElementById("details").value;
+        let price = document.getElementById("price").value;
+        let file = document.getElementById("imageInput").files[0];
+
+        if (!name || !details || !price) {
+            alert("Fill all fields!");
+            return;
+        }
+
+        if (file) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                saveProductData(name, details, price, e.target.result);
+            };
+            reader.readAsDataURL(file);
+        } else if (editIndex !== null) {
+            saveProductData(name, details, price, products[editIndex].image);
+        }
+    }
+
+    function saveProductData(name, details, price, image) {
+        let product = { name, details, price, image };
+
+        if (editIndex !== null) {
+            products[editIndex] = product;
+            editIndex = null;
+        } else {
+            products.push(product);
+        }
+
+        saveProducts();
+        displayProducts();
+        clearFields();
+    }
+
+    function displayProducts() {
+        let container = document.getElementById("productContainer");
+        container.innerHTML = "";
+
+        products.forEach((product, index) => {
+            container.innerHTML += `
+                <div class="product">
+                    <img src="${product.image}">
+                    <h3>${product.name}</h3>
+                    <p>${product.details}</p>
+                    <div class="price">Rs. ${product.price}</div>
+                    <button onclick="editProduct(${index})">Edit</button>
+                    <button onclick="deleteProduct(${index})">Delete</button>
+                </div>
+            `;
+        });
+    }
+
+    function deleteProduct(index) {
+        products.splice(index, 1);
+        saveProducts();
+        displayProducts();
+    }
+
+    function editProduct(index) {
+        let product = products[index];
+        document.getElementById("name").value = product.name;
+        document.getElementById("details").value = product.details;
+        document.getElementById("price").value = product.price;
+        editIndex = index;
+    }
+
+    function clearFields() {
+        document.getElementById("name").value = "";
+        document.getElementById("details").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("imageInput").value = "";
+    }
+
+    displayProducts();
+
+</script>
+
+</body>
+</html>
